@@ -1,0 +1,749 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>魔力寶貝 - 練功王道寶典（深色奇幻遊戲版）</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+TC:wght@400;500;700;900&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-deep: #0b132b;
+      --bg-mid: #1c2541;
+      --panel-bg: rgba(16, 28, 56, 0.86);
+      --panel-border: rgba(125, 211, 252, 0.35);
+      --gold: #fbbf24;
+      --gold-light: #fef08a;
+      --gold-dark: #b45309;
+      --cyan: #38bdf8;
+      --teal: #2dd4bf;
+      --purple: #c084fc;
+      --text-main: #f8fafc;
+      --text-sub: #cbd5e1;
+      --row-alt: rgba(30, 41, 59, 0.55);
+      --border-line: rgba(148, 163, 184, 0.22);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Noto Sans TC", "Microsoft JhengHei", sans-serif;
+      background:
+        radial-gradient(circle at 20% 10%, rgba(56, 189, 248, 0.18), transparent 40%),
+        radial-gradient(circle at 80% 15%, rgba(251, 191, 36, 0.14), transparent 35%),
+        radial-gradient(circle at 50% 90%, rgba(168, 85, 247, 0.15), transparent 45%),
+        linear-gradient(180deg, #090f24 0%, #111c38 50%, #0a1124 100%);
+      color: var(--text-main);
+      padding: 24px 16px 40px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100vh;
+    }
+
+    /* 頂部工具列 */
+    .toolbar {
+      width: 1120px;
+      max-width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+      flex-wrap: wrap;
+    }
+
+    .filter-box {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(125, 211, 252, 0.35);
+      padding: 8px 14px;
+      border-radius: 12px;
+      font-size: 14px;
+      color: var(--text-sub);
+    }
+
+    .filter-box input {
+      background: transparent;
+      border: none;
+      outline: none;
+      color: #fff;
+      font-size: 14px;
+      width: 240px;
+      font-family: inherit;
+    }
+    .filter-box input::placeholder { color: #64748b; }
+
+    .btn-group { display: flex; gap: 10px; }
+
+    .btn {
+      background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
+      color: #0f172a;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 12px;
+      font-size: 14px;
+      font-weight: 900;
+      cursor: pointer;
+      box-shadow: 0 4px 16px rgba(245, 158, 11, 0.35);
+      transition: transform 0.15s, filter 0.15s;
+    }
+    .btn:hover { transform: translateY(-1px); filter: brightness(1.08); }
+
+    .btn.secondary {
+      background: rgba(30, 41, 59, 0.9);
+      color: var(--cyan);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      box-shadow: none;
+    }
+
+    /* 主海報容器 */
+    #poster {
+      width: 1120px;
+      max-width: 100%;
+      border-radius: 24px;
+      overflow: hidden;
+      background:
+        radial-gradient(circle at 15% 8%, rgba(56, 189, 248, 0.25), transparent 36%),
+        radial-gradient(circle at 85% 6%, rgba(251, 191, 36, 0.22), transparent 32%),
+        radial-gradient(circle at 50% 60%, rgba(30, 58, 138, 0.35), transparent 55%),
+        linear-gradient(180deg, #0d1b3e 0%, #11224a 48%, #0b1633 100%);
+      border: 2px solid rgba(125, 211, 252, 0.4);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), inset 0 0 40px rgba(56, 189, 248, 0.08);
+      position: relative;
+    }
+
+    /* 星空點綴 */
+    #poster::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image:
+        radial-gradient(2px 2px at 12% 14%, rgba(255,255,255,0.7), transparent),
+        radial-gradient(1.5px 1.5px at 28% 8%, rgba(254,240,138,0.8), transparent),
+        radial-gradient(2px 2px at 72% 12%, rgba(255,255,255,0.65), transparent),
+        radial-gradient(1.5px 1.5px at 88% 18%, rgba(125,211,252,0.8), transparent),
+        radial-gradient(1.5px 1.5px at 50% 6%, rgba(255,255,255,0.6), transparent),
+        radial-gradient(1px 1px at 64% 22%, rgba(254,240,138,0.6), transparent);
+      pointer-events: none;
+    }
+
+    /* 頁首標題區 */
+    .hero {
+      padding: 40px 36px 28px;
+      text-align: center;
+      position: relative;
+      background: linear-gradient(180deg, rgba(56, 189, 248, 0.14) 0%, rgba(15, 23, 42, 0) 100%);
+      border-bottom: 1px solid rgba(125, 211, 252, 0.22);
+    }
+
+    .hero-title-wrap {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      position: relative;
+    }
+
+    .hero h1 {
+      font-size: 56px;
+      font-weight: 900;
+      letter-spacing: 6px;
+      line-height: 1.1;
+      background: linear-gradient(180deg, #fffbeb 0%, #fde047 45%, #f59e0b 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      filter: drop-shadow(0 4px 0 #78350f) drop-shadow(0 8px 18px rgba(0, 0, 0, 0.55));
+    }
+
+    .hero-sub-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 4px;
+    }
+
+    .hero-subtitle {
+      font-size: 28px;
+      font-weight: 900;
+      letter-spacing: 3px;
+      color: #fef3c7;
+      text-shadow: 0 3px 0 #78350f, 0 6px 14px rgba(0, 0, 0, 0.6);
+    }
+
+    .cp-badge {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 30%, #fef08a, #f59e0b 70%, #b45309 100%);
+      color: #451a03;
+      font-weight: 900;
+      line-height: 1.05;
+      font-size: 13px;
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.45), inset 0 0 0 2px rgba(255, 255, 255, 0.65);
+    }
+    .cp-badge span:first-child { font-size: 15px; }
+
+    .hero-pill {
+      margin-top: 14px;
+      display: inline-block;
+      padding: 6px 22px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(125, 211, 252, 0.45);
+      color: #e0f2fe;
+      font-size: 14.5px;
+      font-weight: 700;
+      letter-spacing: 1px;
+    }
+
+    /* 主內容區 */
+    .content {
+      padding: 26px 28px 30px;
+      display: flex;
+      flex-direction: column;
+      gap: 24px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* 面板標題標籤 */
+    .panel {
+      background: var(--panel-bg);
+      border: 1px solid var(--panel-border);
+      border-radius: 18px;
+      padding: 22px 20px 18px;
+      position: relative;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.28);
+    }
+
+    .panel-tag {
+      position: absolute;
+      top: -15px;
+      left: 20px;
+      padding: 4px 18px;
+      border-radius: 10px;
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 1px;
+      background: linear-gradient(135deg, #1e3a5f 0%, #0f172a 100%);
+      color: #e0f2fe;
+      border: 1.5px solid #38bdf8;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+    }
+    .panel-tag.teal {
+      border-color: #2dd4bf;
+      color: #ccfbf1;
+    }
+    .panel-tag.gold {
+      border-color: #fbbf24;
+      color: #fef3c7;
+    }
+
+    /* 基本練功路線（2列x5張卡片＋箭頭） */
+    .route-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 14px 18px;
+      margin-top: 6px;
+    }
+
+    .route-card {
+      position: relative;
+      background: linear-gradient(180deg, rgba(30, 58, 95, 0.72) 0%, rgba(15, 23, 42, 0.9) 100%);
+      border: 1.5px solid rgba(125, 211, 252, 0.4);
+      border-radius: 12px;
+      padding: 12px 10px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .route-card.final {
+      border-color: #fbbf24;
+      background: linear-gradient(180deg, rgba(120, 53, 15, 0.5) 0%, rgba(30, 27, 75, 0.9) 100%);
+      box-shadow: 0 0 14px rgba(251, 191, 36, 0.2);
+    }
+    .route-card:not(:nth-child(5n)):not(:last-child)::after {
+      content: "➜";
+      position: absolute;
+      right: -16px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--gold);
+      font-size: 14px;
+      font-weight: 900;
+      text-shadow: 0 2px 4px rgba(0, 0, 0, 0.6);
+    }
+
+    .route-lv {
+      font-size: 13px;
+      font-weight: 900;
+      color: var(--cyan);
+      letter-spacing: 0.3px;
+    }
+    .route-card.final .route-lv { color: var(--gold-light); }
+    .route-place {
+      font-size: 15.5px;
+      font-weight: 700;
+      color: #fff;
+    }
+
+    /* 活動限定圖表格 */
+    .table-wrap {
+      margin-top: 6px;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border-line);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 14px;
+    }
+
+    thead th {
+      background: linear-gradient(180deg, #1e3a5f 0%, #162944 100%);
+      color: #bae6fd;
+      font-weight: 700;
+      text-align: center;
+      padding: 11px 10px;
+      font-size: 13.5px;
+      border-bottom: 1.5px solid rgba(56, 189, 248, 0.35);
+      border-right: 1px solid rgba(148, 163, 184, 0.15);
+    }
+    thead th:last-child { border-right: none; }
+
+    tbody td {
+      padding: 9px 10px;
+      border-bottom: 1px solid var(--border-line);
+      border-right: 1px solid rgba(148, 163, 184, 0.12);
+      vertical-align: middle;
+      text-align: center;
+      line-height: 1.4;
+    }
+    tbody td:last-child { border-right: none; }
+    tbody tr:last-child td { border-bottom: none; }
+    tbody tr.group-alt td { background: var(--row-alt); }
+    tbody tr.hidden-row { display: none; }
+
+    td.left { text-align: left; }
+
+    .event-name {
+      display: block;
+      font-weight: 900;
+      font-size: 15px;
+      color: #fff;
+    }
+    .event-date {
+      display: block;
+      font-size: 12px;
+      color: #93c5fd;
+      font-weight: 500;
+      margin-top: 2px;
+    }
+
+    .bonus-box {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      text-align: left;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #fef3c7;
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid rgba(251, 191, 36, 0.35);
+      padding: 4px 8px;
+      border-radius: 8px;
+      line-height: 1.35;
+    }
+    .bonus-normal {
+      font-size: 12.5px;
+      color: #94a3b8;
+    }
+
+    .place-name {
+      font-weight: 700;
+      color: #f8fafc;
+    }
+
+    .tag {
+      display: inline-block;
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      font-weight: 700;
+      background: rgba(56, 189, 248, 0.16);
+      color: #bae6fd;
+      border: 1px solid rgba(56, 189, 248, 0.3);
+    }
+    .tag.weapon {
+      background: rgba(45, 212, 191, 0.14);
+      color: #99f6e4;
+      border-color: rgba(45, 212, 191, 0.3);
+    }
+
+    /* 灰熊前後對照 */
+    .compare-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 18px;
+      margin-top: 4px;
+    }
+
+    .compare-card {
+      background: var(--panel-bg);
+      border: 1.5px solid rgba(125, 211, 252, 0.35);
+      border-radius: 16px;
+      padding: 22px 18px 16px;
+      position: relative;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    }
+    .compare-card.before { border-color: rgba(45, 212, 191, 0.5); }
+    .compare-card.after { border-color: rgba(192, 132, 252, 0.5); }
+
+    .compare-badge {
+      position: absolute;
+      top: -14px;
+      left: 50%;
+      transform: translateX(-50%);
+      padding: 4px 20px;
+      border-radius: 999px;
+      font-size: 15px;
+      font-weight: 900;
+      white-space: nowrap;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.35);
+    }
+    .compare-card.before .compare-badge {
+      background: linear-gradient(135deg, #0d9488 0%, #115e59 100%);
+      color: #f0fdfa;
+      border: 1.5px solid #5eead4;
+    }
+    .compare-card.after .compare-badge {
+      background: linear-gradient(135deg, #7e22ce 0%, #581c87 100%);
+      color: #faf5ff;
+      border: 1.5px solid #d8b4fe;
+    }
+
+    .compare-list {
+      list-style: none;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px 14px;
+      font-size: 13.5px;
+    }
+    .compare-list li {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: #e2e8f0;
+    }
+    .lv-chip {
+      font-size: 12px;
+      font-weight: 700;
+      color: #fef08a;
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid rgba(251, 191, 36, 0.3);
+      padding: 1px 6px;
+      border-radius: 5px;
+      white-space: nowrap;
+    }
+
+    /* 注意事項 */
+    .footer-notes {
+      text-align: center;
+      font-size: 13px;
+      color: #cbd5e1;
+      padding: 10px 16px;
+      border-radius: 12px;
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      display: flex;
+      justify-content: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .footer-notes span::before {
+      content: "◆ ";
+      color: var(--gold);
+    }
+
+    @media (max-width: 820px) {
+      .route-grid { grid-template-columns: repeat(2, 1fr); }
+      .route-card::after { display: none !important; }
+      .compare-grid { grid-template-columns: 1fr; }
+      .hero h1 { font-size: 38px; }
+      .hero-subtitle { font-size: 22px; }
+    }
+
+    @media print {
+      body { background: #0d1b3e; padding: 0; }
+      .toolbar { display: none; }
+      #poster { box-shadow: none; width: 100%; border: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <div class="filter-box">
+      <span>🔍 搜尋：</span>
+      <input id="search-input" type="text" placeholder="節日、地點、水晶或倍率..." oninput="filterRows()" />
+    </div>
+    <div class="btn-group">
+      <button class="btn secondary" onclick="window.print()">列印 / 存成 PDF</button>
+      <button class="btn" onclick="downloadPNG()">下載高清 PNG</button>
+    </div>
+  </div>
+
+  <div id="poster">
+    <header class="hero">
+      <div class="hero-title-wrap">
+        <h1>魔力寶貝</h1>
+        <div class="hero-sub-row">
+          <span class="hero-subtitle">練功王道寶典</span>
+          <div class="cp-badge"><span>CP</span><span>推薦</span></div>
+        </div>
+      </div>
+      <div>
+        <span class="hero-pill">活動限定圖與練功路線全指南・零錯字高清版</span>
+      </div>
+    </header>
+
+    <main class="content">
+      <!-- 基本練功路線 -->
+      <section class="panel">
+        <div class="panel-tag">基本練功路線</div>
+        <div class="route-grid" id="basic-routes"></div>
+      </section>
+
+      <!-- 活動限定圖 -->
+      <section class="panel">
+        <div class="panel-tag teal">活動限定圖（含經驗加成與特殊效果）</div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th style="width: 13%;">活動 / 日期</th>
+                <th style="width: 24%;">經驗加成 / 活動效果</th>
+                <th style="width: 19%;">練功地點</th>
+                <th style="width: 16%;">怪物等級 (怪數)</th>
+                <th style="width: 11%;">武器(種族)</th>
+                <th style="width: 17%;">推薦水晶</th>
+              </tr>
+            </thead>
+            <tbody id="event-tbody"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- 灰熊前後活動圖練法 -->
+      <section class="compare-grid">
+        <div class="compare-card before">
+          <div class="compare-badge">灰熊前活動圖練法</div>
+          <ul class="compare-list" id="before-grizzly"></ul>
+        </div>
+        <div class="compare-card after">
+          <div class="compare-badge">灰熊後活動圖練法</div>
+          <ul class="compare-list" id="after-grizzly"></ul>
+        </div>
+      </section>
+
+      <footer class="footer-notes">
+        <span>獵殺數字依各圖需求調整</span>
+        <span>水晶推薦依職業與屬性搭配</span>
+        <span>經驗加成期間練功效率最優</span>
+      </footer>
+    </main>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
+  <script>
+    const basicRoutes = [
+      { lv: "Lv.1~27", place: "刀雞" },
+      { lv: "Lv.27~33", place: "高地龍骨" },
+      { lv: "Lv.33~40", place: "黃金龍骨" },
+      { lv: "Lv.40~60", place: "炎黃、翠綠" },
+      { lv: "Lv.60~78", place: "豪宅" },
+      { lv: "Lv.78~94", place: "歐克" },
+      { lv: "Lv.89~104", place: "阿卡內亞、火谷" },
+      { lv: "Lv.104~114", place: "山溝" },
+      { lv: "Lv.114~140", place: "普6" },
+      { lv: "Lv.140~150", place: "皇后陵寢(彩頂)", final: true }
+    ];
+
+    const eventData = [
+      {
+        name: "新年", date: "2月17日", icon: "✨",
+        bonus: "春節活動：經驗加倍 1.25 / 雙倍卡時",
+        spots: [
+          { place: "濱海巢穴", lv: "95~102 (怪數6~10)", weapon: "不死", crystal: "火風希 / 火風勇" },
+          { place: "日之洞窟強化", lv: "120~124 (怪數6~10)", weapon: "龍", crystal: "火風勇" }
+        ]
+      },
+      {
+        name: "情人節", date: "2月14日", icon: "💗", bonus: "",
+        spots: [
+          { place: "諾瓦山脈", lv: "112~116 (怪數6~10)", weapon: "野獸", crystal: "水火勇" }
+        ]
+      },
+      {
+        name: "白色情人節", date: "3月14日", icon: "🤍", bonus: "",
+        spots: [
+          { place: "雪之森", lv: "61~65 (怪數6~10)", weapon: "野獸", crystal: "地水勇" },
+          { place: "結晶之森強化", lv: "104~108 (怪數6~10)", weapon: "野獸", crystal: "火風希" }
+        ]
+      },
+      {
+        name: "復活節", date: "4月5日", icon: "🥚",
+        bonus: "復活節活動：經驗加倍 1.2",
+        spots: [
+          { place: "花之森林", lv: "60~65 (怪數3~10)", weapon: "飛行", crystal: "風地希" },
+          { place: "GM區", lv: "125~128 (怪數6~8)", weapon: "植物", crystal: "水火勇" }
+        ]
+      },
+      {
+        name: "母親節", date: "5月10日", icon: "🌸", bonus: "",
+        spots: [
+          { place: "諾基亞洞窟", lv: "116~120 (怪數2~10)", weapon: "野獸", crystal: "地水勇" },
+          { place: "角笛大風穴", lv: "121~125 (怪數6~10)", weapon: "昆蟲", crystal: "火風勇 / 水火希" }
+        ]
+      },
+      {
+        name: "端午節", date: "6月19日", icon: "🎋", bonus: "",
+        spots: [
+          { place: "尼維爾洞窟", lv: "116~120 (怪數2~10)", weapon: "特殊", crystal: "風地勇 / 風地希" },
+          { place: "海露亞迷宮", lv: "121~125 (怪數6~10)", weapon: "龍+飛行", crystal: "地水勇" },
+          { place: "阿卡內亞魔物強化", lv: "128~130 (怪數6~10)", weapon: "野獸+飛行", crystal: "地水勇" }
+        ]
+      },
+      {
+        name: "盛夏", date: "7-9月", icon: "☀️",
+        bonus: "傷害+50%戒子；夏日創作賽經驗倍 1.1~1.3 / 雙倍卡時",
+        spots: [
+          { place: "諾瓦山脈", lv: "112~116 (怪數6~10)", weapon: "野獸", crystal: "水火勇" }
+        ]
+      },
+      {
+        name: "中秋節", date: "9月25日", icon: "🌙",
+        bonus: "夜晚經驗加倍 1.05~1.2",
+        spots: [
+          { place: "塞拉伯特洞窟", lv: "94~100 (怪數6~10)", weapon: "人", crystal: "風地希" },
+          { place: "月光小路", lv: "110~114 (怪數1~10)", weapon: "人", crystal: "地水勇" }
+        ]
+      },
+      {
+        name: "萬聖節", date: "10月31日", icon: "🎃",
+        bonus: "臉書分享經驗加倍 1.1~1.3 / 雙倍卡時",
+        spots: [
+          { place: "翠格墓穴", lv: "117~121 (怪數6~10)", weapon: "植物", crystal: "地水勇" }
+        ]
+      },
+      {
+        name: "聖誕節", date: "12月25日", icon: "❄️",
+        bonus: "1/1~1/10 傷害增加 50%；聖誕任務經驗加倍 1.05~1.25",
+        spots: [
+          { place: "深邃的冰封之谷", lv: "124~126 (怪數6~10)", weapon: "昆蟲", crystal: "風地勇 / 風地希" },
+          { place: "古月祠外苑魔物強化", lv: "131~133 (怪數6~10)", weapon: "不死", crystal: "法師風地勇 / 爆彈火風希" }
+        ]
+      }
+    ];
+
+    const beforeGrizzly = [
+      { lv: "85~107", place: "濱海" },
+      { lv: "107~122", place: "山脈" },
+      { lv: "94~116", place: "結晶之森(次選)" },
+      { lv: "121~138", place: "GM區(次選)" },
+      { lv: "111~121", place: "貝殼洞(次選)" },
+      { lv: "116~138", place: "風穴(次選)、海露亞" },
+      { lv: "123~145", place: "阿卡內亞強化" }
+    ];
+
+    const afterGrizzly = [
+      { lv: "104~127", place: "山脈" },
+      { lv: "84~109", place: "野豬" },
+      { lv: "109~112", place: "月光小路(次選)" },
+      { lv: "112~127", place: "翠格墓穴" },
+      { lv: "119~127", place: "冰封山谷(次選)" },
+      { lv: "127~145", place: "古月祠外苑魔物強化" }
+    ];
+
+    const basicEl = document.getElementById("basic-routes");
+    basicRoutes.forEach(item => {
+      basicEl.innerHTML += `
+        <div class="route-card ${item.final ? "final" : ""}">
+          <span class="route-lv">${item.lv}</span>
+          <span class="route-place">${item.place}</span>
+        </div>`;
+    });
+
+    const tbody = document.getElementById("event-tbody");
+    eventData.forEach((ev, idx) => {
+      const rowClass = idx % 2 === 1 ? "group-alt" : "";
+      const groupText = `${ev.name} ${ev.date} ${ev.bonus} ${ev.spots.map(s => `${s.place} ${s.lv} ${s.weapon} ${s.crystal}`).join(" ")}`;
+      ev.spots.forEach((s, sIdx) => {
+        const tr = document.createElement("tr");
+        tr.dataset.search = groupText;
+        if (rowClass) tr.className = rowClass;
+
+        if (sIdx === 0) {
+          tr.innerHTML += `
+            <td rowspan="${ev.spots.length}">
+              <span class="event-name">${ev.name}</span>
+              <span class="event-date">(${ev.date})</span>
+            </td>
+            <td rowspan="${ev.spots.length}" class="left">
+              ${ev.bonus
+                ? `<div class="bonus-box"><span>${ev.icon}</span><span>${ev.bonus}</span></div>`
+                : `<span class="bonus-normal">${ev.icon} 節日活動</span>`}
+            </td>
+          `;
+        }
+        tr.innerHTML += `
+          <td class="place-name">${s.place}</td>
+          <td>${s.lv}</td>
+          <td><span class="tag weapon">${s.weapon}</span></td>
+          <td><span class="tag">${s.crystal}</span></td>
+        `;
+        tbody.appendChild(tr);
+      });
+    });
+
+    const renderList = (elId, list) => {
+      const el = document.getElementById(elId);
+      list.forEach(item => {
+        el.innerHTML += `<li><span class="lv-chip">${item.lv}</span><span>${item.place}</span></li>`;
+      });
+    };
+    renderList("before-grizzly", beforeGrizzly);
+    renderList("after-grizzly", afterGrizzly);
+
+    function filterRows() {
+      const kw = document.getElementById("search-input").value.trim().toLowerCase();
+      document.querySelectorAll("#event-tbody tr").forEach(tr => {
+        const match = !kw || (tr.dataset.search || "").toLowerCase().includes(kw);
+        tr.classList.toggle("hidden-row", !match);
+      });
+    }
+
+    async function downloadPNG() {
+      const poster = document.getElementById("poster");
+      const canvas = await html2canvas(poster, { scale: 2, useCORS: true, backgroundColor: "#0d1b3e" });
+      const link = document.createElement("a");
+      link.download = "魔力寶貝_練功王道寶典_深色奇幻版.png";
+      link.href = canvas.toDataURL("image/png");
+      link.click();
+    }
+  </script>
+</body>
+</html>
