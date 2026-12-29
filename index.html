@@ -53,6 +53,13 @@
       flex-wrap: wrap;
     }
 
+    .filter-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
     .filter-box {
       display: flex;
       align-items: center;
@@ -71,12 +78,28 @@
       outline: none;
       color: #fff;
       font-size: 14px;
-      width: 240px;
+      width: 260px;
       font-family: inherit;
     }
     .filter-box input::placeholder { color: #64748b; }
 
-    .btn-group { display: flex; gap: 10px; }
+    .mode-chip {
+      font-size: 12px;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: rgba(56, 189, 248, 0.18);
+      color: #bae6fd;
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      white-space: nowrap;
+    }
+    .mode-chip.lv-mode {
+      background: rgba(251, 191, 36, 0.2);
+      color: #fef08a;
+      border-color: rgba(251, 191, 36, 0.55);
+    }
+
+    .btn-group { display: flex; gap: 10px; flex-wrap: wrap; }
 
     .btn {
       background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%);
@@ -256,6 +279,7 @@
       flex-direction: column;
       align-items: center;
       gap: 4px;
+      transition: opacity 0.15s, transform 0.15s, border-color 0.15s;
     }
     .route-card.final {
       border-color: #fbbf24;
@@ -273,6 +297,12 @@
       font-weight: 900;
       text-shadow: 0 2px 4px rgba(0, 0, 0, 0.6);
     }
+    .route-card.match-hit {
+      border-color: #fde047;
+      box-shadow: 0 0 18px rgba(253, 224, 71, 0.45);
+      transform: translateY(-2px);
+    }
+    .route-card.dimmed { opacity: 0.32; }
 
     .route-lv { font-size: 13px; font-weight: 900; color: var(--cyan); letter-spacing: 0.3px; }
     .route-card.final .route-lv { color: var(--gold-light); }
@@ -305,6 +335,7 @@
     tbody tr:last-child td { border-bottom: none; }
     tbody tr.group-alt td { background: var(--row-alt); }
     tbody tr.hidden-row { display: none; }
+    tbody tr.match-hit td { background: rgba(251, 191, 36, 0.14); }
     td.left { text-align: left; }
 
     .event-name { display: block; font-weight: 900; font-size: 15px; color: #fff; }
@@ -386,7 +417,20 @@
       gap: 8px 14px;
       font-size: 13.5px;
     }
-    .compare-list li { display: flex; align-items: center; gap: 6px; color: #e2e8f0; }
+    .compare-list li {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      color: #e2e8f0;
+      padding: 2px 4px;
+      border-radius: 6px;
+      transition: opacity 0.15s;
+    }
+    .compare-list li.match-hit {
+      background: rgba(251, 191, 36, 0.18);
+      outline: 1px solid rgba(253, 224, 71, 0.55);
+    }
+    .compare-list li.dimmed { opacity: 0.32; }
     .lv-chip {
       font-size: 12px;
       font-weight: 700;
@@ -430,9 +474,13 @@
 </head>
 <body>
   <div class="toolbar">
-    <div class="filter-box">
-      <span>🔍 搜尋：</span>
-      <input id="search-input" type="text" placeholder="節日、地點、水晶或倍率..." oninput="filterRows()" />
+    <div class="filter-wrap">
+      <div class="filter-box">
+        <span>🔍 搜尋：</span>
+        <input id="search-input" type="text" placeholder="打數字查等級範圍（如 115）或關鍵字..." oninput="applyFilter()" />
+        <span id="mode-chip" class="mode-chip">關鍵字模式</span>
+      </div>
+      <button id="toggle-dim-btn" class="btn secondary" onclick="toggleDimMode()">淡化不符：開</button>
     </div>
     <div class="btn-group">
       <button class="btn secondary" onclick="window.print()">列印 / 存成 PDF</button>
@@ -501,16 +549,16 @@
   <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
   <script>
     const basicRoutes = [
-      { lv: "Lv.1~27", place: "刀雞" },
-      { lv: "Lv.27~33", place: "高地龍骨" },
-      { lv: "Lv.33~40", place: "黃金龍骨" },
-      { lv: "Lv.40~60", place: "炎黃、翠綠" },
-      { lv: "Lv.60~78", place: "豪宅" },
-      { lv: "Lv.78~94", place: "歐克" },
-      { lv: "Lv.89~104", place: "阿卡內亞、火谷" },
-      { lv: "Lv.104~114", place: "山溝" },
-      { lv: "Lv.114~140", place: "普6" },
-      { lv: "Lv.140~150", place: "皇后陵寢(彩頂)", final: true }
+      { lv: "1~27", place: "刀雞" },
+      { lv: "27~33", place: "高地龍骨" },
+      { lv: "33~40", place: "黃金龍骨" },
+      { lv: "40~60", place: "炎黃、翠綠" },
+      { lv: "60~78", place: "豪宅" },
+      { lv: "78~94", place: "歐克" },
+      { lv: "89~104", place: "阿卡內亞、火谷" },
+      { lv: "104~114", place: "山溝" },
+      { lv: "114~140", place: "普6" },
+      { lv: "140~150", place: "皇后陵寢(彩頂)", final: true }
     ];
 
     const eventData = [
@@ -609,31 +657,50 @@
       { lv: "127~145", place: "古月祠外苑魔物強化" }
     ];
 
+    let dimUnmatched = true;
+
+    function matchLevelInText(lv, text) {
+      const normalized = text.replace(/[～〜－—–-]/g, "~");
+      const matches = [...normalized.matchAll(/(\d+)\s*~\s*(\d+)/g)];
+      return matches.some(m => {
+        const min = parseInt(m[1], 10);
+        const max = parseInt(m[2], 10);
+        return lv >= Math.min(min, max) && lv <= Math.max(min, max);
+      });
+    }
+
     const basicEl = document.getElementById("basic-routes");
     basicRoutes.forEach(item => {
-      basicEl.innerHTML += `
-        <div class="route-card ${item.final ? "final" : ""}">
-          <span class="route-lv">${item.lv}</span>
-          <span class="route-place">${item.place}</span>
-        </div>`;
+      const card = document.createElement("div");
+      card.className = `route-card ${item.final ? "final" : ""}`;
+      card.dataset.lv = item.lv;
+      card.dataset.search = `${item.lv} ${item.place}`;
+      card.innerHTML = `
+        <span class="route-lv">Lv.${item.lv}</span>
+        <span class="route-place">${item.place}</span>`;
+      basicEl.appendChild(card);
     });
 
     const tbody = document.getElementById("event-tbody");
     eventData.forEach((ev, idx) => {
       const rowClass = idx % 2 === 1 ? "group-alt" : "";
-      const groupText = `${ev.name} ${ev.date} ${ev.bonus} ${ev.spots.map(s => `${s.place} ${s.lv} ${s.weapon} ${s.crystal}`).join(" ")}`;
+      const groupId = `ev-${idx}`;
+      const groupText = `${ev.name} ${ev.date} ${ev.bonus}`;
+
       ev.spots.forEach((s, sIdx) => {
         const tr = document.createElement("tr");
-        tr.dataset.search = groupText;
+        tr.dataset.group = groupId;
+        tr.dataset.lv = s.lv;
+        tr.dataset.search = `${groupText} ${s.place} ${s.lv} ${s.weapon} ${s.crystal}`;
         if (rowClass) tr.className = rowClass;
 
         if (sIdx === 0) {
           tr.innerHTML += `
-            <td rowspan="${ev.spots.length}">
+            <td rowspan="${ev.spots.length}" data-group-cell="${groupId}">
               <span class="event-name">${ev.name}</span>
               <span class="event-date">(${ev.date})</span>
             </td>
-            <td rowspan="${ev.spots.length}" class="left">
+            <td rowspan="${ev.spots.length}" class="left" data-group-cell="${groupId}">
               ${ev.bonus
                 ? `<div class="bonus-box"><span>${ev.icon}</span><span>${ev.bonus}</span></div>`
                 : `<span class="bonus-normal">${ev.icon} 節日活動</span>`}
@@ -653,18 +720,111 @@
     const renderList = (elId, list) => {
       const el = document.getElementById(elId);
       list.forEach(item => {
-        el.innerHTML += `<li><span class="lv-chip">${item.lv}</span><span>${item.place}</span></li>`;
+        const li = document.createElement("li");
+        li.dataset.lv = item.lv;
+        li.dataset.search = `${item.lv} ${item.place}`;
+        li.innerHTML = `<span class="lv-chip">${item.lv}</span><span>${item.place}</span>`;
+        el.appendChild(li);
       });
     };
     renderList("before-grizzly", beforeGrizzly);
     renderList("after-grizzly", afterGrizzly);
 
-    function filterRows() {
-      const kw = document.getElementById("search-input").value.trim().toLowerCase();
-      document.querySelectorAll("#event-tbody tr").forEach(tr => {
-        const match = !kw || (tr.dataset.search || "").toLowerCase().includes(kw);
-        tr.classList.toggle("hidden-row", !match);
+    function rebuildEventRowspans() {
+      const rows = [...document.querySelectorAll("#event-tbody tr")];
+      const groups = new Map();
+      rows.forEach(r => {
+        const g = r.dataset.group;
+        if (!groups.has(g)) groups.set(g, []);
+        groups.get(g).push(r);
       });
+
+      groups.forEach(gRows => {
+        const visibleRows = gRows.filter(r => !r.classList.contains("hidden-row"));
+        gRows.forEach(r => {
+          r.querySelectorAll("td[data-group-cell]").forEach(td => td.remove());
+        });
+        if (visibleRows.length === 0) return;
+
+        const idx = parseInt(visibleRows[0].dataset.group.replace("ev-", ""), 10);
+        const ev = eventData[idx];
+        const first = visibleRows[0];
+
+        const tdEvent = document.createElement("td");
+        tdEvent.rowSpan = visibleRows.length;
+        tdEvent.dataset.groupCell = ev.name;
+        tdEvent.innerHTML = `<span class="event-name">${ev.name}</span><span class="event-date">(${ev.date})</span>`;
+
+        const tdBonus = document.createElement("td");
+        tdBonus.rowSpan = visibleRows.length;
+        tdBonus.className = "left";
+        tdBonus.dataset.groupCell = ev.name;
+        tdBonus.innerHTML = ev.bonus
+          ? `<div class="bonus-box"><span>${ev.icon}</span><span>${ev.bonus}</span></div>`
+          : `<span class="bonus-normal">${ev.icon} 節日活動</span>`;
+
+        first.prepend(tdBonus);
+        first.prepend(tdEvent);
+      });
+    }
+
+    function applyFilter() {
+      const raw = document.getElementById("search-input").value.trim();
+      const kw = raw.toLowerCase();
+      const isPureLv = /^\d+$/.test(raw);
+      const lvNum = isPureLv ? parseInt(raw, 10) : null;
+
+      const chip = document.getElementById("mode-chip");
+      if (!raw) {
+        chip.textContent = "關鍵字模式";
+        chip.classList.remove("lv-mode");
+      } else if (isPureLv) {
+        chip.textContent = `等級範圍：Lv.${lvNum}`;
+        chip.classList.add("lv-mode");
+      } else {
+        chip.textContent = "關鍵字模式";
+        chip.classList.remove("lv-mode");
+      }
+
+      // 基本路線
+      document.querySelectorAll("#basic-routes .route-card").forEach(card => {
+        const hit = !raw || (isPureLv
+          ? matchLevelInText(lvNum, card.dataset.lv)
+          : card.dataset.search.toLowerCase().includes(kw));
+        card.classList.toggle("match-hit", Boolean(raw && hit));
+        card.classList.toggle("dimmed", Boolean(raw && dimUnmatched && !hit));
+      });
+
+      // 活動表格
+      document.querySelectorAll("#event-tbody tr").forEach(tr => {
+        const hit = !raw || (isPureLv
+          ? matchLevelInText(lvNum, tr.dataset.lv)
+          : tr.dataset.search.toLowerCase().includes(kw));
+        tr.classList.toggle("match-hit", Boolean(raw && hit));
+        if (!raw) {
+          tr.classList.remove("hidden-row");
+        } else if (dimUnmatched) {
+          tr.classList.toggle("hidden-row", !hit);
+        } else {
+          tr.classList.remove("hidden-row");
+        }
+      });
+      rebuildEventRowspans();
+
+      // 灰熊前後
+      document.querySelectorAll(".compare-list li").forEach(li => {
+        const hit = !raw || (isPureLv
+          ? matchLevelInText(lvNum, li.dataset.lv)
+          : li.dataset.search.toLowerCase().includes(kw));
+        li.classList.toggle("match-hit", Boolean(raw && hit));
+        li.classList.toggle("dimmed", Boolean(raw && dimUnmatched && !hit));
+      });
+    }
+
+    function toggleDimMode() {
+      dimUnmatched = !dimUnmatched;
+      document.getElementById("toggle-dim-btn").textContent = `淡化不符：${dimUnmatched ? "開" : "關"}`;
+      applyFilter();
     }
 
     async function downloadPNG() {
